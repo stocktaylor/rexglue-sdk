@@ -43,6 +43,15 @@ bool SDLAudioDriver::Initialize() {
   // Set app name for audio device identification
   SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING, "rexglue");
 
+#if defined(__linux__)
+  // SDL3 tries its native PipeWire backend first, and output through it is
+  // badly garbled; PulseAudio (pipewire-pulse on PipeWire systems, SteamOS
+  // included) is clean. Builds whose SDL has PipeWire support (Steam Runtime
+  // containers) would otherwise use it. SDL_AUDIO_DRIVER in the environment
+  // still overrides this.
+  SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "pulseaudio,pipewire,alsa");
+#endif
+
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
     REXAPU_ERROR("SDL_InitSubSystem(SDL_INIT_AUDIO) failed: {}", SDL_GetError());
     return false;
